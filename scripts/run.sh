@@ -185,6 +185,14 @@ export STEPIT_WS="${workspace_dir}"
 export CONFIG_HOME="${workspace_dir}/configs"
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+buildrc_file="${script_dir}/buildrc.sh"
+if [[ -f "${buildrc_file}" ]]; then
+	# ONNX Runtime is bundled with StepIt instead of being installed system-wide.
+	# Load the same runtime library path used during the build before executing
+	# the policy binary.
+	# shellcheck disable=SC1090
+	source "${buildrc_file}"
+fi
 runrc_file="${script_dir}/runrc.sh"
 if [[ -f "${runrc_file}" ]]; then
 	# shellcheck disable=SC1090

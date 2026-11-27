@@ -264,8 +264,16 @@ if [[ -e "${stepit_dir}" ]]; then
 	if [[ -n "${git_dirty}" ]]; then
 		log "${YELLOW}Warning:${CLEAR} StepIt has uncommitted changes; skipping git fetch/pull."
 	else
-		run git -C "${stepit_dir}" fetch --all --prune
-		run git -C "${stepit_dir}" pull --ff-only
+		# A repository managed as a Git submodule is normally checked out at a
+		# detached commit selected by its parent.  Pulling here would fail (and
+		# would bypass the parent repository's version pin), so only update a
+		# regular branch checkout.
+		if git -C "${stepit_dir}" symbolic-ref --quiet HEAD >/dev/null; then
+			run git -C "${stepit_dir}" fetch --all --prune
+			run git -C "${stepit_dir}" pull --ff-only
+		else
+			log "${YELLOW}Note:${CLEAR} StepIt is checked out as a detached submodule; preserving its pinned commit."
+		fi
 		run git -C "${stepit_dir}" submodule update --init extern/llu
 	fi
 else

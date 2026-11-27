@@ -16,6 +16,12 @@
 *.dylib
 *.dll
 
+# Due to recent issues with the ONNX Runtime GitHub repository,
+# ONNX Runtime is stored directly in this repository instead of
+# being downloaded from GitHub during CMake configuration.
+!extern/nn_runtime/
+!extern/nn_runtime/**
+
 # Fortran module files
 *.mod
 *.smod
